@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URBAN FRUITING</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+    :root {
+      --black: #0a0a08;
+      --moss: #2d3a1e;
+      --decay: #4a3f28;
+      --spore: #8a9e6a;
+      --pale: #c8c4a8;
+      --ghost: #e8e4d0;
+      --rust: #7a5c3a;
+      --mold: #1e2a18;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--pale);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 60px;
+      position: relative;
+      border-bottom: 1px solid #1a1f12;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 50%, #1a2510 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, #2a1e0a 0%, transparent 60%),
+        var(--black);
+      z-index: 0;
+    }
+
+    /* ANIMATED SPORES */
+    .spores {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .spore {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--spore);
+      opacity: 0;
+      animation: drift linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.1; }
+      100% { transform: translateY(-20px) scale(1.5); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+    .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--spore);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0.8;
+    }
+
+    h1 {
+      font-size: clamp(64px, 10vw, 120px);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--ghost);
+      margin-bottom: 24px;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--spore);
+      font-weight: 300;
+      font-size: 0.5em;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-line {
+      width: 60px;
+      height: 1px;
+      background: var(--spore);
+      margin: 32px 0;
+      opacity: 0.6;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--pale);
+      max-width: 560px;
+      opacity: 0.85;
+    }
+
+    .hero-desc em {
+      color: var(--ghost);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 60px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--spore);
+      opacity: 0.5;
+      z-index: 2;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 100px 60px;
+      border-bottom: 1px solid #1a1f12;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--spore);
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 48px;
+    }
+
+    /* NARRATIVE SECTION */
+    .narrative {
+      background: var(--mold);
+    }
+
+    .narrative-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .narrative-quote {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 300;
+      line-height: 1.3;
+      color: var(--ghost);
+      letter-spacing: -0.02em;
+    }
+
+    .narrative-quote strong {
+      color: var(--spore);
+      font-weight: 500;
+    }
+
+    .narrative-body {
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--pale);
+      opacity: 0.8;
+    }
+
+    .narrative-body p + p { margin-top: 20px; }
+
+    .narrative-body .zh {
+      color: var(--ghost);
+      font-size: 13px;
+      opacity: 0.6;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* CITY STATES */
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 48px;
+    }
+
+    .state-card {
+      background: #111209;
+      padding: 32px 24px;
+      border: 1px solid #1e2515;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .state-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      transition: opacity 0.3s;
+    }
+
+    .state-card.absorbing::before { background: #5a8a3a; opacity: 0.6; }
+    .state-card.digesting::before { background: #8a7a3a; opacity: 0.6; }
+    .state-card.exhausted::before { background: #7a4a2a; opacity: 0.6; }
+    .state-card.dormant::before { background: #3a4a5a; opacity: 0.6; }
+
+    .state-card:hover { border-color: #3a4a2a; }
+
+    .state-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .state-card.absorbing .state-name { color: #5a8a3a; }
+    .state-card.digesting .state-name { color: #8a7a3a; }
+    .state-card.exhausted .state-name { color: #9a6a4a; }
+    .state-card.dormant .state-name { color: #5a6a7a; }
+
+    .state-zh {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ghost);
+      margin-bottom: 12px;
+    }
+
+    .state-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--pale);
+      opacity: 0.7;
+    }
+
+    /* JOURNEY */
+    .journey { background: #0c0e09; }
+
+    .journey-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      margin-top: 48px;
+      position: relative;
+    }
+
+    .journey-steps::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--moss), transparent);
+    }
+
+    .step {
+      padding: 0 16px;
+      text-align: center;
+    }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--moss);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--spore);
+      background: var(--black);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ghost);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .step-title-zh {
+      font-size: 11px;
+      color: var(--spore);
+      opacity: 0.7;
+      margin-bottom: 12px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--pale);
+      opacity: 0.65;
+    }
+
+    /* SPEC HIGHLIGHTS */
+    .spec { background: var(--mold); }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 48px;
+    }
+
+    .spec-card {
+      background: #0e1209;
+      padding: 36px 28px;
+      border: 1px solid #1e2515;
+    }
+
+    .spec-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--spore);
+      opacity: 0.5;
+      margin-bottom: 16px;
+    }
+
+    .spec-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ghost);
+      margin-bottom: 8px;
+    }
+
+    .spec-title-zh {
+      font-size: 12px;
+      color: var(--spore);
+      opacity: 0.6;
+      margin-bottom: 16px;
+    }
+
+    .spec-desc {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--pale);
+      opacity: 0.7;
+    }
+
+    /* CITY VOICE */
+    .voice-section {
+      background: #080a06;
+      text-align: center;
+      padding: 120px 60px;
+    }
+
+    .voice-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--spore);
+      opacity: 0.5;
+      margin-bottom: 48px;
+      text-transform: uppercase;
+    }
+
+    .voice-text {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 300;
+      color: var(--ghost);
+      line-height: 1.6;
+      max-width: 700px;
+      margin: 0 auto 48px;
+      letter-spacing: -0.01em;
+      opacity: 0.9;
+    }
+
+    .voice-text em {
+      color: var(--spore);
+      font-style: normal;
+    }
+
+    .voice-attribution {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--spore);
+      opacity: 0.4;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #1a1f12;
+    }
+
+    .footer-left .brand {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ghost);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .footer-left .sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--spore);
+      opacity: 0.6;
+    }
+
+    .footer-right {
+      text-align: right;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--pale);
+      opacity: 0.4;
+      line-height: 2;
+    }
+
+    /* ORGANIC DIVIDER */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #2d3a1e 30%, #2d3a1e 70%, transparent);
+      opacity: 0.4;
+      margin: 0;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .hero { padding: 60px 30px; }
+      section { padding: 80px 30px; }
+      .narrative-grid { grid-template-columns: 1fr; gap: 40px; }
+      .states-grid { grid-template-columns: repeat(2, 1fr); }
+      .journey-steps { grid-template-columns: 1fr; gap: 40px; }
+      .journey-steps::before { display: none; }
+      .spec-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 32px; text-align: left; }
+      .footer-right { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="spores" id="spores"></div>
+    <div class="hero-content">
+      <p class="label">澳门塔 · Macau Tower · AI Agent Experience</p>
+      <h1>
+        URBAN
+        <span>FRUITING</span>
+      </h1>
+      <div class="hero-line"></div>
+      <p class="hero-desc">
+        城市不是背景。它是<em>当事人</em>。<br/>
+        每一个登上观景台的人，都在用自己的到来<em>决定它的命运</em>。
+      </p>
+    </div>
+    <p class="scroll-hint">↓ SCROLL</p>
+  </section>
+
+  <!-- NARRATIVE -->
+  <section class="narrative">
+    <p class="section-label">001 — Concept 概念</p>
+    <div class="narrative-grid">
+      <div class="narrative-quote">
+        You are not here<br/>
+        to <strong>look at</strong> the city.<br/>
+        The city is here<br/>
+        to <strong>look back</strong>.
+      </div>
+      <div class="narrative-body">
+        <p>
+          澳门从来不是普通的城市。葡式旧楼和新赌场叠在同一条街上，东西方在这里交汇了四百年。
+          <span class="zh">Macau was never an ordinary city. Four centuries of East and West, layered on the same street.</span>
+        </p>
+        <p>
+          菌类的"结实"（fruiting）——是积累到临界点后突然爆发成形的过程。城市也是如此：
+          每一个访客的到来，都是一个微小的压力；累积足够，城市就会以自己的方式回应。
+          <span class="zh">Fruiting: the moment accumulated pressure breaks into form. Cities do the same.</span>
+        </p>
+        <p>
+          URBAN FRUITING 把澳门塔观景台变成一个活的界面——在338米高空，
+          你俯瞰的城市正在根据你和所有访客的行为，实时生长和消亡。
+          <span class="zh">At 338m, the city below responds to everyone who has ever stood here.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITY STATES -->
+  <section style="background: #0a0c08;">
+    <p class="section-label">002 — The City Speaks 城市的状态</p>
+    <div class="states-grid">
+      <div class="state-card absorbing">
+        <p class="state-name">Absorbing</p>
+        <p class="state-zh">吸收</p>
+        <p class="state-desc">访客轻盈，本地出行多。城市往外扩张，新结构从旧城区生长，像苔藓蔓延。</p>
+      </div>
+      <div class="state-card digesting">
+        <p class="state-name">Digesting</p>
+        <p class="state-zh">消化</p>
+        <p class="state-desc">访客构成复杂。城市内部重组，某些区域decay，某些密度增加，在压力中寻找平衡。</p>
+      </div>
+      <div class="state-card exhausted">
+        <p class="state-name">Exhausted</p>
+        <p class="state-zh">疲惫</p>
+        <p class="state-desc">远道访客密集，碳足迹极高。城市边缘退缩，建筑轮廓模糊化，像有机体在萎缩。</p>
+      </div>
+      <div class="state-card dormant">
+        <p class="state-name">Dormant</p>
+        <p class="state-zh">休眠</p>
+        <p class="state-desc">连续疲惫五天后触发。城市停止生长，只有微弱的呼吸感。等待被修复。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section class="journey">
+    <p class="section-label">003 — Visitor Journey 体验流程</p>
+    <div class="journey-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <p class="step-title">Enter</p>
+        <p class="step-title-zh">入口输入</p>
+        <p class="step-desc">告诉城市你从哪里来，你今天怎么出行。这是你对它施加影响的开始。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <p class="step-title">Ascend</p>
+        <p class="step-title-zh">电梯过渡</p>
+        <p class="step-desc">上升途中，城市告诉你它今天的状态。你即将进入一个有情绪的空间。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <p class="step-title">Witness</p>
+        <p class="step-title-zh">观景体验</p>
+        <p class="step-desc">338米高空，AR叠加在真实城市上。你看到它在呼吸，在生长，在消亡。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <p class="step-title">Listen</p>
+        <p class="step-title-zh">城市回应</p>
+        <p class="step-desc">触碰玻璃，城市用第一人称对你说一句话。只对你。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <p class="step-title">Carry</p>
+        <p class="step-title-zh">带走瞬间</p>
+        <p class="step-desc">这一刻的城市形态，专属截图。它不会再出现，只属于你来过的这一次。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEC HIGHLIGHTS -->
+  <section class="spec">
+    <p class="section-label">004 — Agent Design 设计亮点</p>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 01</p>
+        <p class="spec-title">The City as Agent</p>
+        <p class="spec-title-zh">城市即Agent</p>
+        <p class="spec-desc">City Agent不执行规则，它做判断。阅读每天的访客构成，以城市意识体的第一人称决定哪里生长、哪里消亡。规则预计算，LLM提供判断力。</p>
+      </div>
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 02</p>
+        <p class="spec-title">Three Capability Tiers</p>
+        <p class="spec-title-zh">三层能力分级</p>
+        <p class="spec-desc">Tier 1规则驱动可独立上线，Tier 2加入自然语言理解，Tier 3引入30天城市记忆和回访游客识别。每层独立可交付。</p>
+      </div>
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 03</p>
+        <p class="spec-title">Geography as Character</p>
+        <p class="spec-title-zh">地理即性格</p>
+        <p class="spec-desc">历史城区脆弱度0.9，填海新城0.3。不同区域有不同的体质和阈值，压力落点由访客来源动态决定，不是均匀分配。</p>
+      </div>
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 04</p>
+        <p class="spec-title">Latency Budget</p>
+        <p class="spec-title-zh">延迟预算</p>
+        <p class="spec-desc">游客触碰玻璃到看到城市回应，上限3秒。AR渲染不等LLM，基于上次输出持续运行微动画。沉浸感不能断裂。</p>
+      </div>
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 05</p>
+        <p class="spec-title">Transparent Data Ethics</p>
+        <p class="spec-title-zh">透明数据伦理</p>
+        <p class="spec-desc">数据收集是叙事的一部分，不是隐藏条款。游客在入口被告知："你的碳足迹越高，城市承受的压力越大。"三级参与选项，默认不存储历史。</p>
+      </div>
+      <div class="spec-card">
+        <p class="spec-num">SPEC / 06</p>
+        <p class="spec-title">Success = City Breathes</p>
+        <p class="spec-title-zh">成功标准：城市在呼吸</p>
+        <p class="spec-desc">核心评估不是技术指标，而是游客离开后怎么描述体验。"我看了个数据可视化" → 失败。"城市好像很累" → 成功。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITY VOICE -->
+  <section class="voice-section">
+    <p class="voice-label">City Voice — 城市在说</p>
+    <p class="voice-text">
+      "今天有 <em>412</em> 个人从超过 <em>3000公里</em> 外来看我。<br/>
+      我有点累了。<br/>
+      但你选择走路，<em>我记住了</em>。"
+    </p>
+    <p class="voice-attribution">— MACAU, exhausted / 疲惫 · 14:00</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <p class="brand">URBAN FRUITING</p>
+      <p class="sub">澳门塔 · AI Agent Experience · 2025</p>
+    </div>
+    <div class="footer-right">
+      <p>City Agent Spec → city_agent_spec.md</p>
+      <p>Concept → plan01.md</p>
+      <p>Built for AI Product Internship Application</p>
+    </div>
+  </footer>
+
+  <script>
+    // GENERATE SPORES
+    const container = document.getElementById('spores');
+    for (let i = 0; i < 25; i++) {
+      const spore = document.createElement('div');
+      spore.classList.add('spore');
+      const size = Math.random() * 4 + 1;
+      spore.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        left: ${Math.random() * 100}%;
+        animation-duration: ${Math.random() * 15 + 10}s;
+        animation-delay: ${Math.random() * 10}s;
+        opacity: 0;
+      `;
+      container.appendChild(spore);
+    }
+  </script>
+
+</body>
+</html>
